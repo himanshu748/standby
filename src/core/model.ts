@@ -28,7 +28,7 @@ export type WorkItem = {
   touchedBy: Touch[];
 };
 
-export type SourceStatus = { source: Source; label: string; ok: boolean; count: number; note?: string };
+export type SourceStatus = { source: Source; label: string; ok: boolean; count: number; note?: string; failed?: boolean };
 
 export type Signals = {
   person: Person;

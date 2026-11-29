@@ -48,7 +48,7 @@ export async function drill(p: DrillInput, clients: Clients): Promise<Drill> {
             ...g.value.errors,
           ].join('; '),
         }
-      : { source: 'graph', label: 'Teamwork Graph', ok: false, count: 0, note: fail(g.reason) },
+      : { source: 'graph', label: 'Teamwork Graph', ok: false, count: 0, note: fail(g.reason), failed: true },
     j.status === 'fulfilled'
       ? {
           source: 'jira',
@@ -60,7 +60,7 @@ export async function drill(p: DrillInput, clients: Clients): Promise<Drill> {
             ...j.value.warnings,
           ].join('; '),
         }
-      : { source: 'jira', label: 'Jira', ok: false, count: 0, note: fail(j.reason) },
+      : { source: 'jira', label: 'Jira', ok: false, count: 0, note: fail(j.reason), failed: true },
     c.status === 'fulfilled'
       ? {
           source: 'confluence',
@@ -69,7 +69,7 @@ export async function drill(p: DrillInput, clients: Clients): Promise<Drill> {
           count: c.value.items.length,
           note: [`${c.value.pageCount} recent pages they wrote or edited`, ...c.value.warnings].join('; '),
         }
-      : { source: 'confluence', label: 'Confluence', ok: false, count: 0, note: fail(c.reason) },
+      : { source: 'confluence', label: 'Confluence', ok: false, count: 0, note: fail(c.reason), failed: true },
   ];
   const merged = mergeItems([
     ...(j.status === 'fulfilled' ? j.value.items : []),

@@ -1,8 +1,9 @@
 import api, { assumeTrustedRoute } from '@forge/api';
 import Resolver from '@forge/resolver';
 import { listSpaces, lookupPeople } from './adapters/confluence';
-import type { Graph, Rest } from './adapters/http';
+import { getJson, type Graph, type Rest } from './adapters/http';
 import { searchUsers } from './adapters/jira';
+import { createFindPersonHandler, createRunDrillHandler } from './agent';
 import { createHandover as createDraft, drill as runDrill, issueCover as runIssueDrill, reassignIssues, type Clients, type DrillInput } from './service';
 
 export type { Clients } from './service';
@@ -22,6 +23,19 @@ const clients = { jira, conf, graph };
 export const drill = (payload: DrillInput, requestClients: Clients = clients) => runDrill(payload, requestClients);
 export const issueCover = (payload: Parameters<typeof runIssueDrill>[0]) => runIssueDrill(payload, clients);
 export const createHandover = (payload: Parameters<typeof createDraft>[0], requestClients: Clients = clients) => createDraft(payload, requestClients);
+
+const agentDeps = {
+  drill,
+  searchPeople: (query: string) => searchUsers(jira, query),
+  siteUrl: async () => {
+    const info = await getJson(jira, '/rest/api/3/serverInfo');
+    return typeof info.baseUrl === 'string' ? info.baseUrl : null;
+  },
+  now: () => new Date(),
+};
+
+export const runDrillAction = createRunDrillHandler(agentDeps);
+export const findPersonAction = createFindPersonHandler(agentDeps);
 
 const resolver = new Resolver();
 
