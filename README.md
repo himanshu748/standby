@@ -25,7 +25,7 @@ Judges need an Atlassian Cloud site with all three:
 
 Install the app on **both** Jira and Confluence. The global page is on both products, the issue panel is on Jira issues, and the handover draft is a Confluence page. A site admin opens the installation link. No Forge CLI and no clone are required for that.
 
-There is no Rovo module in `manifest.yml`. Standby is not a Rovo agent and is not entered for the Best Agents bonus.
+Standby also includes a read-only Rovo agent and MCP tools. They have not yet been verified on a live site.
 
 ## Installation link
 
@@ -37,6 +37,12 @@ There is no Rovo module in `manifest.yml`. Standby is not a Rovo agent and is no
 4. In the drill, select **Draft handover page**, choose a Confluence space where you can create pages, and confirm. Open the resulting private draft to inspect the handover.
 
 [Read the native judge test results](docs/evidence/forge-judge-run.md). The recorded run confirmed the two-product installation, the absence drill, the Jira panel and a private handover draft. It found no backup candidates in that test data.
+
+## Rovo agent and MCP
+
+`manifest.yml` declares the **Standby Drill** Rovo agent with two read-only actions, also exposed as MCP tools: `run-drill` summarizes stalled work, coverage counts, backup reasons and per-source status for one person, and `find-person` searches active Jira users. Neither action creates pages, reassigns issues or writes any other data.
+
+The actions reuse the same drill service and Jira user search as the app resolver. `run-drill` derives the site URL from the Rovo product context when present and otherwise reads Jira `serverInfo`. This Rovo and MCP support is implemented in code but has **not yet been verified on a live site**.
 
 ## Teamwork Graph check
 

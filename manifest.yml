@@ -50,10 +50,65 @@ modules:
       resource: ui
       resolver:
         function: resolver
+  rovo:agent:
+    - key: standby-drill
+      name: Standby Drill
+      description: Answers what stalls when a teammate is away and who can cover it, using read-only drills.
+      prompt: resource:agent-prompts;standby-drill.md
+      conversationStarters:
+        - What stalls if Ana is out next week?
+        - Who can cover Ben's open work?
+        - Was Teamwork Graph available for this drill?
+      actions:
+        - run-drill
+        - find-person
+
+  action:
+    - key: run-drill
+      name: Run coverage drill
+      function: run-drill-fn
+      actionVerb: GET
+      description: Read-only. Runs the Standby coverage drill for one person and returns stalled work, coverage counts, backups with reasons and source status. Never writes.
+      inputs:
+        person:
+          title: Person accountId
+          type: string
+          required: true
+          description: The Atlassian accountId of the person who is away.
+        days:
+          title: Days away
+          type: integer
+          required: false
+          description: Optional absence length in calendar days, from 1 to 31. Defaults to 7.
+    - key: find-person
+      name: Find person
+      function: find-person-fn
+      actionVerb: GET
+      description: Read-only. Finds up to 5 active Jira users matching a name or email fragment.
+      inputs:
+        query:
+          title: Search text
+          type: string
+          required: true
+          description: At least 2 characters of the person's name or email.
+
+  rovo:mcp:
+    - key: standby-drill-mcp
+      name: Standby Drill
+      tools:
+        - run-drill
+        - find-person
+
   function:
     - key: resolver
       handler: index.handler
+    - key: run-drill-fn
+      handler: index.runDrillAction
+    - key: find-person-fn
+      handler: index.findPersonAction
 
 resources:
   - key: ui
     path: static/ui/dist
+  - key: agent-prompts
+    path: prompts
