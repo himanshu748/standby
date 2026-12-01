@@ -6,6 +6,7 @@ import { HandoverBrief } from './HandoverBrief';
 import { ItemCard, type Pick } from './Items';
 import { Orbit } from './Orbit';
 import { PersonPicker } from './PersonPicker';
+import { PlanComparison } from './PlanComparison';
 import { Avatar, CountUp, coverageText, fmtDate, suggestedAbsenceWindow } from './ui';
 
 const STEPS = ['Reading their Jira work', 'Reading their Confluence pages', 'Walking Teamwork Graph', 'Finding who else has touched it'];
@@ -230,6 +231,7 @@ export function App() {
             </div>
 
             {drill.items.length > 0 && <HandoverBrief drill={drill} picks={picks} />}
+            {drill.items.length > 0 && <PlanComparison drill={drill} picks={picks} />}
 
             {drill.bench.length > 0 && (
               <section className="bench" aria-labelledby="bench-title">

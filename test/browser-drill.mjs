@@ -58,6 +58,25 @@ try {
   assert.match(await brief.inputValue(), /Migration runbook v3.*\n {2}Suggested backup: Bharat Kumar/);
   await page.getByLabel('Backup for Migration runbook v3').selectOption('a-dmitri');
   assert.match(await brief.inputValue(), /Migration runbook v3.*\n {2}Suggested backup: Dmitri Volkov/);
+  const comparison = page.locator('.plan-compare');
+  await comparison.getByText('Compare backup plans', { exact: true }).click();
+  const a = comparison.getByRole('region', { name: 'Current picks' });
+  const b = comparison.getByRole('region', { name: 'Alternative plan' });
+  const initial = await a.locator('ul').textContent();
+  assert.equal(await b.locator('ul').textContent(), initial);
+  await comparison.getByLabel('Alternative backup for Q4 launch pricing sign-off').selectOption('a-bharat');
+  assert.notEqual(await b.locator('ul').textContent(), initial);
+  assert.equal(await a.locator('ul').textContent(), initial);
+  assert.match(await brief.inputValue(), /Migration runbook v3.*\n {2}Suggested backup: Dmitri Volkov/);
+  if (process.env.FEATURE_SCREENSHOTS) {
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await comparison.screenshot({ path: `${process.env.FEATURE_SCREENSHOTS}/standby-plans-${width}.png` });
+      console.log(`Backup plan comparison verified at ${width}px`);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
   const copy = page.getByRole('button', { name: 'Copy brief' });
   await copy.click();
   await page.getByText('Handover brief copied.').waitFor();
