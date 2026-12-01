@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createFindPersonHandler, createRunDrillHandler, type StandbyAgentDeps } from '../src/agent';
+import { createFindPersonHandler, createHandoverLoadHandler, createRunDrillHandler, type StandbyAgentDeps } from '../src/agent';
 import type { Drill } from '../src/core/model';
 
 const SITE = 'https://team-example.atlassian.net';
@@ -32,6 +32,24 @@ describe('standby agent handlers', () => {
   let d: ReturnType<typeof deps>;
   beforeEach(() => {
     d = deps();
+  });
+
+  it('counts default backup suggestions and preserves unassigned work and partial coverage', async () => {
+    const drill = drillFixture();
+    const item = drill.items[0]!;
+    const backup = { person: { accountId: 'acct-2', name: 'Backup' }, score: 1, reasons: [] };
+    drill.items.push({ ...item, id: 'thin', coverage: 'thin', backups: [backup] },
+      { ...item, id: 'covered', coverage: 'covered', backups: [backup] });
+    drill.sources[0] = { source: 'jira', label: 'Jira', ok: false, count: 3 };
+    d.drill.mockResolvedValue(drill);
+    const handler = createHandoverLoadHandler(d);
+    expect(await handler({ person: ACCOUNT })).toMatchObject({
+      backups: [{ id: 'acct-2', name: 'Backup', n: 1 }],
+      unassigned: 1,
+      sources: [{ label: 'Jira', state: 'partial', count: 3 }],
+    });
+    expect(await handler({ person: '' })).toMatchObject({ error: 'invalid_input' });
+    expect(d.drill).toHaveBeenCalledTimes(1);
   });
 
   it('runs the drill with a derived one-week window and product-context site URL', async () => {

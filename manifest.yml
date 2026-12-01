@@ -62,6 +62,7 @@ modules:
       actions:
         - run-drill
         - find-person
+        - handover-load
 
   action:
     - key: run-drill
@@ -92,12 +93,30 @@ modules:
           required: true
           description: At least 2 characters of the person's name or email.
 
+    - key: handover-load
+      name: Preview handover load
+      function: handover-load-fn
+      actionVerb: GET
+      description: Read-only. Counts stalled or thinly covered work by default suggested backup, flags unassigned work, and reports source coverage. Not an availability check.
+      inputs:
+        person:
+          title: Person accountId
+          type: string
+          required: true
+          description: Atlassian account ID of the person who is away.
+        days:
+          title: Days away
+          type: integer
+          required: false
+          description: Absence length from 1 to 31 calendar days. Defaults to 7.
+
   rovo:mcp:
     - key: standby-drill-mcp
       name: Standby Drill
       tools:
         - run-drill
         - find-person
+        - handover-load
 
   function:
     - key: resolver
@@ -106,6 +125,8 @@ modules:
       handler: index.runDrillAction
     - key: find-person-fn
       handler: index.findPersonAction
+    - key: handover-load-fn
+      handler: index.handoverLoadAction
 
 resources:
   - key: ui

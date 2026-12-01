@@ -3,7 +3,7 @@ import Resolver from '@forge/resolver';
 import { listSpaces, lookupPeople } from './adapters/confluence';
 import { getJson, type Graph, type Rest } from './adapters/http';
 import { searchUsers } from './adapters/jira';
-import { createFindPersonHandler, createRunDrillHandler } from './agent';
+import { createFindPersonHandler, createHandoverLoadHandler, createRunDrillHandler } from './agent';
 import { createHandover as createDraft, drill as runDrill, issueCover as runIssueDrill, reassignIssues, type Clients, type DrillInput } from './service';
 
 export type { Clients } from './service';
@@ -36,6 +36,7 @@ const agentDeps = {
 
 export const runDrillAction = createRunDrillHandler(agentDeps);
 export const findPersonAction = createFindPersonHandler(agentDeps);
+export const handoverLoadAction = createHandoverLoadHandler(agentDeps);
 
 const resolver = new Resolver();
 
