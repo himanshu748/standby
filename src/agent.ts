@@ -1,4 +1,5 @@
-import { absenceWindow, shapePeople, summarizeDrill, type AgentDrillSummary, type AgentPerson } from './core/agentView';
+import { absenceWindow, shapePeople, sourceState, summarizeDrill, type AgentDrillSummary, type AgentPerson } from './core/agentView';
+import { handoverLoad } from './core/handover';
 import type { Drill, Person } from './core/model';
 import type { DrillInput } from './service';
 
@@ -42,8 +43,8 @@ function siteFromProductContext(payload: Record<string, unknown>): string | null
   return null;
 }
 
-export function createRunDrillHandler(deps: StandbyAgentDeps) {
-  return async (payload: unknown): Promise<RunDrillResult> => {
+function createDrillReader(deps: StandbyAgentDeps) {
+  return async (payload: unknown): Promise<Drill | AgentErrorResult> => {
     const body = bodyOf(payload);
     const person = typeof body.person === 'string' ? body.person.trim() : '';
     if (!ACCOUNT.test(person)) return invalid();
@@ -65,11 +66,33 @@ export function createRunDrillHandler(deps: StandbyAgentDeps) {
 
     try {
       const window = absenceWindow(days, deps.now());
-      const result = await deps.drill({ accountId: person, ...window, siteUrl });
-      return summarizeDrill(result);
+      return await deps.drill({ accountId: person, ...window, siteUrl });
     } catch {
       return internalError();
     }
+  };
+}
+
+export function createRunDrillHandler(deps: StandbyAgentDeps) {
+  const read = createDrillReader(deps);
+  return async (payload: unknown): Promise<RunDrillResult> => {
+    const result = await read(payload);
+    return 'error' in result ? result : summarizeDrill(result);
+  };
+}
+
+export function createHandoverLoadHandler(deps: StandbyAgentDeps) {
+  const read = createDrillReader(deps);
+  return async (payload: unknown) => {
+    const result = await read(payload);
+    if ('error' in result) return result;
+    return {
+      person: result.person,
+      window: result.window,
+      ...handoverLoad(result, {}),
+      sources: result.sources.map((source) => ({ label: source.label, state: sourceState(source), count: source.count })),
+      scope: 'Default suggested backups for stalled or thinly covered work, not availability or assignments.',
+    };
   };
 }
 

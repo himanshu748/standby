@@ -29,7 +29,7 @@ const root = join(import.meta.dirname, '..');
 const manifest = parse(readFileSync(join(root, 'manifest.yml'), 'utf8')) as Manifest;
 const mod = (name: string) => manifest.modules[name] ?? [];
 const keys = (name: string) => mod(name).map((m) => m.key as string);
-const ACTION_KEYS = ['run-drill', 'find-person'];
+const ACTION_KEYS = ['run-drill', 'find-person', 'handover-load'];
 
 describe('manifest', () => {
   it('keeps the Forge app id, the Jira and Confluence modules, and the Teamwork Graph scopes', () => {
@@ -65,7 +65,7 @@ describe('manifest', () => {
 
   it('maps the action functions to handlers actually exported by src/index.ts', async () => {
     const index = await import('../src/index') as unknown as Record<string, unknown>;
-    const wanted = new Set(['run-drill-fn', 'find-person-fn']);
+    const wanted = new Set(['run-drill-fn', 'find-person-fn', 'handover-load-fn']);
     for (const fn of mod('function').filter((m) => wanted.has(m.key as string))) {
       const handler = fn.handler as string;
       expect(handler.startsWith('index.')).toBe(true);

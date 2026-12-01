@@ -40,7 +40,7 @@ Standby also includes a read-only Rovo agent and MCP tools. They have not yet be
 
 ## Rovo agent and MCP
 
-`manifest.yml` declares the **Standby Drill** Rovo agent with two read-only actions, also exposed as MCP tools: `run-drill` summarizes stalled work, coverage counts, backup reasons and per-source status for one person, and `find-person` searches active Jira users. Neither action creates pages, reassigns issues or writes any other data.
+`manifest.yml` declares the **Standby Drill** Rovo agent with read-only actions, also exposed as MCP tools: `run-drill` summarizes a drill, `find-person` searches active Jira users, and `handover-load` applies the handover preview's counting logic to default backup suggestions and reports unassigned work and source coverage. These are suggestions, not availability or assignments. No action writes.
 
 The actions reuse the same drill service and Jira user search as the app resolver. `run-drill` derives the site URL from the Rovo product context when present and otherwise reads Jira `serverInfo`. This Rovo and MCP support is implemented in code but has **not yet been verified on a live site**.
 
