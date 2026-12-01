@@ -36,7 +36,7 @@ const items = [
   item('i2', 'issue', 'Q4 launch pricing sign-off', 'SAL-91', 'Sales', 'thin', 7,
     ['Due this week', 'Only one other person on record'],
     [[bench2, 'commented on it last week']],
-    [[bench2, 'commented on it last week']], ['assignee'], 'In Progress', '2026-11-28'),
+    [[bench2, 'commented on it last week'], [bench1, 'active in Sales']], ['assignee'], 'In Progress', '2026-11-28'),
   item('i3', 'page', 'Migration runbook v3', undefined, 'Engineering', 'covered', 4,
     ['Three editors active this month'],
     [[bench1, 'edited it twice'], [bench3, 'commented on the cutover section']],

@@ -152,6 +152,12 @@ button, input, select { font: inherit; color: inherit; }
 .handover-brief p, .brief-notice { color: var(--muted); font-size: 13px; }
 .handover-brief textarea { display: block; width: 100%; min-height: 110px; padding: 10px; margin-bottom: 10px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; background: var(--ink-3); color: var(--text); font: inherit; }
 .handover-brief .btn { min-height: 38px; }
+.plan-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.plan-columns section { padding: 8px; border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }
+.plan-columns ul { padding-inline-start: 1rem; }
+.plan-compare fieldset { min-width: 0; }
+.plan-compare label { display: grid; margin-block: 8px; }
+.plan-compare select { min-width: 0; max-width: 100%; }
 .brief-notice { display: block; margin-top: 4px; }
 
 .bench h2 { margin: 0 0 10px; font: 700 18px var(--display); letter-spacing: -0.01em; }
