@@ -29,6 +29,7 @@ export function App() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [page, setPage] = useState<string | null>(null);
   const attempt = useRef(0);
+  const sourcesRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     if (!loading) return;
@@ -184,6 +185,14 @@ export function App() {
 
       {drill && !loading && (
         <main className="result" aria-label={`Drill for ${drill.person.name}`}>
+          {partialCoverage && (
+            <div className="partial-coverage">
+              <p role="status">
+                <strong>Partial drill results.</strong> Unavailable or incomplete: {drill.sources.filter((s) => !s.ok).map((s) => s.label).join(', ')}. Coverage reflects only what Standby could read.
+              </p>
+              <button className="btn" type="button" onClick={() => sourcesRef.current?.focus()}>Review source details</button>
+            </div>
+          )}
           <div className="stage">
             <Orbit person={drill.person} items={drill.items} focus={focus} onFocus={setFocus} />
             <FocusReadout item={drill.items.find((i) => i.id === focus)} />
@@ -195,7 +204,7 @@ export function App() {
                 </li>
               ))}
             </ul>
-            <ul className="sources" aria-label="Where this came from">
+            <ul ref={sourcesRef} tabIndex={-1} className="sources" aria-label="Where this came from">
               {drill.sources.map((s) => (
                 <li key={s.source} className={s.ok ? 'ok' : 'warn'} title={s.note}>
                   <strong>{s.label}</strong> {s.ok ? `${s.count} items` : 'partial'}

@@ -127,6 +127,9 @@ button, input, select { font: inherit; color: inherit; }
 .dot-key { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
 .dot-stalls { background: var(--stall); } .dot-thin { background: var(--thin); } .dot-covered { background: var(--covered); }
 .sources { display: grid; gap: 6px; }
+.partial-coverage { grid-column: 1 / -1; padding: 12px 16px; border: 1px solid var(--thin); border-radius: 12px; }
+.partial-coverage p { margin: 0 0 8px; }
+.sources:focus { outline: 2px solid var(--thin); outline-offset: 4px; }
 .sources li { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-2); }
 .sources strong { color: var(--text); }
 .sources span { grid-column: 1 / -1; font-size: 12px; overflow-wrap: anywhere; }

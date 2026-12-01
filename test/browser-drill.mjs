@@ -47,6 +47,7 @@ try {
   assert.equal(await page.locator('.kpi-stalls .kpi-n').textContent(), '3');
   assert.equal(await page.locator('.kpi-thin .kpi-n').textContent(), '2');
   assert.equal(await page.locator('.kpi-covered .kpi-n').textContent(), '3');
+  assert.equal(await page.getByRole('button', { name: 'Review source details' }).count(), 0);
   assert.match(
     (await page.getByRole('list', { name: 'Where this came from' }).textContent()) ?? '',
     /Teamwork Graph\s+4 items/,
@@ -86,6 +87,10 @@ try {
   await page.getByRole('button', { name: 'Run the drill' }).click();
   const partial = page.getByRole('main', { name: 'Drill for Alana Rivera' });
   await partial.waitFor();
+  assert.match(await partial.getByRole('status').filter({ hasText: 'Partial drill results' }).textContent(), /Teamwork Graph/);
+  const sources = partial.getByRole('list', { name: 'Where this came from' });
+  await partial.getByRole('button', { name: 'Review source details' }).click();
+  assert.equal(await sources.evaluate((element) => element === document.activeElement), true);
   assert.match(await partial.locator('.empty').textContent(), /Source coverage is incomplete/);
   assert.equal(await partial.getByText(/Standby found no open work/).count(), 0);
 
