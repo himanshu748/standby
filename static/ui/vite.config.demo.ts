@@ -15,12 +15,13 @@ export default defineConfig(({ command }) => ({
   build: { outDir: '../../dist/walkthrough', emptyOutDir: true },
   plugins: [react(), {
     name: 'standby-walkthrough',
-    transformIndexHtml: () => [{
+    transformIndexHtml: { order: 'pre', handler: () => [{
       tag: 'aside',
       attrs: { 'aria-label': 'Local walkthrough', style: 'padding: 0.65rem 1rem; background: #fff2cc; color: #29231a;' },
       children: `Local walkthrough with sample data. Choose ${sample.person.name} and use ${sample.window.from} to ${sample.window.to}. Jira and Confluence actions are simulated.`,
       injectTo: 'body-prepend',
-    }],
+    }, { tag: 'div', attrs: { id: 'handover-replay' }, injectTo: 'body-prepend' },
+    { tag: 'script', attrs: { type: 'module', src: './demo/replay.tsx' }, injectTo: 'body' }] },
     configureServer(server) {
       server.middlewares.use('/__standby_demo', async (request, response) => {
         response.setHeader('Content-Type', 'application/json');

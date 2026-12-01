@@ -19,6 +19,27 @@ async function checkWalkthrough(browser, url, viewport) {
   try {
     await page.goto(url);
     await page.getByLabel('Local walkthrough').waitFor();
+    const replay = page.getByRole('region', { name: 'Handover load replay' });
+    assert.match(await replay.innerText(), /not a native Rovo run/);
+    for (const end of ['2026-12-11', '2026-12-19']) {
+      const range = replay.getByRole('region', { name: `2026-12-08 to ${end}` });
+      const defaults = range.getByRole('region', { name: 'Default suggestions' });
+      const alternate = range.getByRole('region', { name: 'Direct contributors only' });
+      await defaults.waitFor();
+      assert.match(await defaults.innerText(), /0 without a backup/);
+      assert.match(await alternate.innerText(), /[1-9]\d* without a backup/);
+      assert.match(await range.getByText('Cut checkout failure rate to 0.4%', { exact: false }).innerText(),
+        end === '2026-12-11' ? /due the week they return/ : /due while they are out/);
+    }
+    const sourceReady = page.context().waitForEvent('page');
+    await replay.getByRole('button', { name: 'Sample source: MOBL-12' }).first().click();
+    const sampleSource = await sourceReady;
+    await sampleSource.getByRole('heading', { name: 'Sample source' }).waitFor();
+    assert.match(await sampleSource.locator('body').innerText(), /https:\/\/.*atlassian\.net\/browse\/MOBL-12/);
+    await sampleSource.close();
+    if (process.env.FEATURE_SCREENSHOTS && viewport.width === 1440) {
+      await replay.screenshot({ path: `${process.env.FEATURE_SCREENSHOTS}/standby-handover-load-replay.png` });
+    }
     await page.getByRole('combobox', { name: 'Who is out?' }).fill('Priya');
     await page.getByRole('option', { name: 'Priya Shah' }).click();
     await page.getByLabel('Out from').fill('2026-12-08');
@@ -55,6 +76,7 @@ try {
   browser = await chromium.launch({ headless: true });
   for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await checkWalkthrough(browser, url, viewport);
+    console.log(`Standby static walkthrough and handover replay passed at ${viewport.width}px`);
   }
 } finally {
   await browser?.close();
