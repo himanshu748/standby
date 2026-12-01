@@ -69,7 +69,9 @@ Open [http://127.0.0.1:4175](http://127.0.0.1:4175) and follow the sample:
    item.
 2. Find **MOBL-31**, Wallet token refresh. Teamwork Graph found the same issue
    in a colleague's graph, so it lands in the thinly covered group. Open
-   **Handover brief** to copy the work and backup suggestions.
+   **Handover brief** to see how the current choices distribute stalled and
+   thinly covered work, then copy the suggestions. The counts are not a
+   calendar or availability check.
 3. Choose a different backup on a work card. Select **Draft handover page**,
    confirm the **Mobile checkout** space, and open the draft from the receipt.
    Find the chosen backup in the resulting table.

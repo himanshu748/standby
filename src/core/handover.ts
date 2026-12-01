@@ -27,11 +27,35 @@ function sourceStatus(source: Drill["sources"][number]): string {
   return source.ok ? count : `partial (${count} found)`;
 }
 
+export function handoverLoad(drill: Drill, picks: Record<string, string>) {
+  const backups = new Map<string, { id: string; name: string; n: number }>();
+  let unassigned = 0;
+  for (const item of drill.items) {
+    if (item.coverage === "covered") continue;
+    const backup = chosen(item, picks[item.id]);
+    if (!backup) {
+      unassigned++;
+      continue;
+    }
+    const { accountId: id, name } = backup.person;
+    const entry = backups.get(id) ?? { id, name, n: 0 };
+    entry.n++;
+    backups.set(id, entry);
+  }
+  return { backups: [...backups.values()].sort((a, b) => b.n - a.n), unassigned };
+}
+
 /** Plain text for sharing the completed drill. */
 export function handoverBrief(drill: Drill, picks: Record<string, string>): string {
   const parts = [handoverTitle(drill), "", "Source coverage"];
   for (const source of drill.sources) {
     parts.push(`- ${source.label}: ${sourceStatus(source)}${source.note ? ` (${source.note})` : ""}`);
+  }
+  const load = handoverLoad(drill, picks);
+  if (load.backups.length || load.unassigned) {
+    parts.push("", "Suggested load for stalled or thinly covered work");
+    for (const { name, n } of load.backups) parts.push(`- ${name}: ${n}`);
+    if (load.unassigned) parts.push(`- No backup found: ${load.unassigned}`);
   }
   for (const coverage of ["stalls", "thin", "covered"] as const) {
     const items = drill.items.filter((item) => item.coverage === coverage);
@@ -83,16 +107,7 @@ export function handoverStorage(
     }
     parts.push("</ul>");
   }
-  const bench = new Map<string, { name: string; n: number }>();
-  for (const i of drill.items) {
-    if (i.coverage === "covered") continue;
-    const b = chosen(i, picks[i.id]);
-    if (!b) continue;
-    const e = bench.get(b.person.accountId) ?? { name: b.person.name, n: 0 };
-    e.n += 1;
-    bench.set(b.person.accountId, e);
-  }
-  const top = [...bench.values()].sort((a, b) => b.n - a.n).slice(0, 5);
+  const top = handoverLoad(drill, picks).backups.slice(0, 5);
   if (top.length) {
     parts.push("<h2>Suggested backups</h2><ul>");
     for (const b of top)

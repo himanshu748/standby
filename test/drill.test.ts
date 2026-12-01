@@ -118,9 +118,11 @@ describe('handover', () => {
     const brief = handoverBrief(d, { picked: mitch.accountId });
     expect(brief).toContain('Handover: Alana Grant, 2026-12-01 to 2026-12-12');
     expect(brief).toContain('Teamwork Graph: partial (1 item found) (Some relationships were unavailable)');
+    expect(brief).toContain('Suggested load for stalled or thinly covered work\n- Mitch Davis: 1\n- No backup found: 1');
     expect(brief).toContain('SALES-27 Renewal quote | https://x/browse/SALES-27\n  Suggested backup: Nobody found in this drill');
     expect(brief).toContain('SALES-32 Renewal quote | https://x/browse/SALES-32\n  Suggested backup: Mitch Davis (4 open in Sales)');
     expect(handoverBrief(d, { picked: 'unavailable' })).toContain('Suggested backup: Emma Paris (edited it)');
+    expect(handoverBrief(d, { picked: 'unavailable' })).toContain('Suggested load for stalled or thinly covered work\n- Emma Paris: 1');
   });
 
   it('carries partial source coverage into the Confluence handover draft', () => {
