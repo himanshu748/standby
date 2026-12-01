@@ -25,7 +25,7 @@ Judges need an Atlassian Cloud site with all three:
 
 Install the app on **both** Jira and Confluence. The global page is on both products, the issue panel is on Jira issues, and the handover draft is a Confluence page. A site admin opens the installation link. No Forge CLI and no clone are required for that.
 
-Standby also includes a read-only Rovo agent and MCP tools. They have not yet been verified on a live site.
+Standby also includes a [read-only Rovo agent and MCP tools](#rovo-agent-and-mcp).
 
 ## Installation link
 
@@ -42,7 +42,12 @@ Standby also includes a read-only Rovo agent and MCP tools. They have not yet be
 
 `manifest.yml` declares the **Standby Drill** Rovo agent with read-only actions, also exposed as MCP tools: `run-drill` summarizes a drill, `find-person` searches active Jira users, and `handover-load` applies the handover preview's counting logic to default backup suggestions and reports unassigned work and source coverage. These are suggestions, not availability or assignments. No action writes.
 
-The actions reuse the same drill service and Jira user search as the app resolver. `run-drill` derives the site URL from the Rovo product context when present and otherwise reads Jira `serverInfo`. This Rovo and MCP support is implemented in code but has **not yet been verified on a live site**.
+The actions reuse the same drill service and Jira user search as the app resolver. `run-drill` derives the site URL from the Rovo product context when present and otherwise reads Jira `serverInfo`.
+
+On a site with Rovo chat, select **Standby Drill** and ask: “Preview the backup
+load for this teammate's leave dates. Show the suggested load by backup, items
+without a backup and which sources contributed.” Give the agent the teammate
+and date range. The action is deployed; native chat invocation is not verified.
 
 ## Teamwork Graph check
 
