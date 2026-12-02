@@ -15,4 +15,6 @@ Sanitized browser observation:
 {"issue":"STBY-1","coverage":"Thin","selectedReporter":true,"backupCount":1,"reasonHasReporterSignal":true}
 ```
 
-This verifies a native reporter-based backup suggestion, not ranking between multiple candidates, a Rovo invocation, or a reassignment. No Rovo message or handover write was made. The capture missed the card inside the Forge iframe, so the receipt records the browser observation without a screenshot.
+The result was not saved for reopening, so a single authorized rerun with the same dates reproduced it. The [native result card](native-drill-2026-12-02.png) is cropped from the browser display; only the backup account name and avatar are masked. It shows **Thin**, the synthetic issue title, the reporter explanation, and the unchecked **Reassign** control.
+
+This verifies a native reporter-based backup suggestion, not ranking between multiple candidates, a Rovo invocation, or a reassignment. No Rovo message, handover write, or reassignment was made in either run.
