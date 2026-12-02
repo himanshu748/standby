@@ -1,0 +1,11 @@
+# Judge proof
+
+A Jira and Confluence coverage drill for work at risk during an absence.
+
+[Try the simulated coverage drill](https://standby-walkthrough.vercel.app/).
+
+| Claim | Evidence | How to verify |
+| --- | --- | --- |
+| The native drill exposed stalled work and produced a private draft. | [Open evidence](docs/evidence/forge-judge-run.md) | Read the native record and compare it with the walkthrough, which has a sample team. |
+
+**Limits.** The recorded native run found no eligible backup candidates. The walkthrough does not establish a live reassignment.
