@@ -5,11 +5,39 @@ import { runWalkthrough } from './transport';
 import { handoverLoad } from '../../../src/core/handover';
 import type { Drill } from '../../../src/core/model';
 import seed from '../../../test/fixtures/seed-team.json';
+import drillCapture from '../../../docs/evidence/drill.jpg';
+import panelCapture from '../../../docs/evidence/issue-panel.jpg';
+import draftCapture from '../../../docs/evidence/handover-draft.jpg';
 
 const windows = [
   { from: seed.window.from, to: '2026-12-11' },
   seed.window,
 ];
+
+const nativeCaptures = [
+  { id:'drill', title:'Absence drill', image:drillCapture, detail:'Nine items stalled initially. After assigning test issue KAN-2 to the teammate, ten stalled; none had suggested backups.' },
+  { id:'issue', title:'Jira issue panel', image:panelCapture, detail:'KAN-2 showed Stalls, no other people on record and no suggested backups. Jira and Teamwork Graph were listed as sources.' },
+  { id:'draft', title:'Confluence handover draft', image:draftCapture, detail:'Standby created and opened a private handover draft in the test space. It remained unpublished.' },
+];
+
+function NativeEvidence() {
+  const [captureID, setCaptureID] = useState('drill');
+  const capture = nativeCaptures.find(({id}) => id === captureID) ?? nativeCaptures[0];
+  return (
+    <section aria-labelledby="native-capture-title">
+      <h3 id="native-capture-title">Recorded Jira and Confluence evidence</h3>
+      <p>28 November 2026 · Standby 2.3.0 · Recorded Forge test site, separate from the fixture replay above. Viewing these captures does not run Forge or Rovo.</p>
+      <label>Choose a recorded result <select value={captureID} onChange={event => setCaptureID(event.currentTarget.value)}>
+        {nativeCaptures.map(({id,title}) => <option key={id} value={id}>{title}</option>)}
+      </select></label>
+      <figure aria-live="polite" style={{margin:'1rem 0'}}>
+        <img src={capture.image} alt={`Recorded ${capture.title}`} style={{display:'block',maxWidth:'100%',height:'auto'}} />
+        <figcaption>{capture.detail}</figcaption>
+      </figure>
+      <p><a href="https://github.com/himanshu748/standby/blob/main/docs/evidence/forge-judge-run.md">Read the native judge run notes</a></p>
+    </section>
+  );
+}
 
 function Replay() {
   const [drills, setDrills] = useState<Drill[]>([]);
@@ -57,6 +85,7 @@ function Replay() {
           );
         })}
       </div>
+      <NativeEvidence />
     </section>
   );
 }

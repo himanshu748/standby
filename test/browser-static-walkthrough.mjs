@@ -21,6 +21,19 @@ async function checkWalkthrough(browser, url, viewport) {
     await page.getByLabel('Local walkthrough').waitFor();
     const replay = page.getByRole('region', { name: 'Handover load replay' });
     assert.match(await replay.innerText(), /not a native Rovo run/);
+    const native = page.getByRole('region', {name:'Recorded Jira and Confluence evidence'});
+    const choose = native.getByLabel('Choose a recorded result');
+    assert.match(await native.innerText(), /nine items stalled initially/i);
+    await choose.selectOption('issue');
+    await native.getByRole('img', {name:'Recorded Jira issue panel'}).waitFor();
+    assert.match(await native.innerText(), /Jira and Teamwork Graph were listed as sources/);
+    await choose.selectOption('draft');
+    const draftCapture = native.getByRole('img', {name:'Recorded Confluence handover draft'});
+    await draftCapture.waitFor();
+    await draftCapture.evaluate(image => image.decode());
+    assert.match(await native.innerText(), /It remained unpublished/);
+    if (process.env.FEATURE_SCREENSHOTS)
+      await native.screenshot({path:`${process.env.FEATURE_SCREENSHOTS}/standby-native-evidence-${viewport.width}.png`});
     for (const end of ['2026-12-11', '2026-12-19']) {
       const range = replay.getByRole('region', { name: `2026-12-08 to ${end}` });
       const defaults = range.getByRole('region', { name: 'Default suggestions' });
