@@ -18,7 +18,7 @@ export function walkthrough(seed: Seed) {
     const clients = clientsFromSeed(seed);
     switch (name) {
       case 'context':
-        return { moduleKey: 'standby-global', siteUrl: seed.site };
+        return { moduleKey: 'standby-global', siteUrl: seed.site, simulated: true };
       case 'people': {
         const query = (payload as { query: string }).query.trim().toLowerCase();
         return query.length >= 2 && person.name.toLowerCase().includes(query) ? [person] : [];

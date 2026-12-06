@@ -12,7 +12,8 @@ void view
   .getContext()
   .catch(() => ({}))
   .then((c) => {
-    const panel = (c as { extension?: { type?: string } }).extension?.type === 'jira:issuePanel';
+    const { extension, simulated } = c as { extension?: { type?: string }; simulated?: boolean };
+    const panel = extension?.type === 'jira:issuePanel';
     if (panel) void view.theme.enable().catch(() => undefined);
-    root.render(<StrictMode>{panel ? <Panel /> : <App />}</StrictMode>);
+    root.render(<StrictMode>{panel ? <Panel /> : <App simulated={simulated === true} />}</StrictMode>);
   });

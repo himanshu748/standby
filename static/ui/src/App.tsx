@@ -12,7 +12,7 @@ import { Avatar, CountUp, coverageText, fmtDate, suggestedAbsenceWindow } from '
 const STEPS = ['Reading their Jira work', 'Reading their Confluence pages', 'Walking Teamwork Graph', 'Finding who else has touched it'];
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export function App() {
+export function App({ simulated = false }: { simulated?: boolean }) {
   const [person, setPerson] = useState<Person | null>(null);
   const [win, setWin] = useState<Window>(() => suggestedAbsenceWindow(12));
   const [drill, setDrill] = useState<Drill | null>(null);
@@ -288,14 +288,14 @@ export function App() {
               <section className="receipts" aria-live="polite">
                 {receipts.map((r) => (
                   <p key={r.key} className={r.ok ? 'ok' : 'warn'}>
-                    {r.ok ? `${r.key} now assigned to ${r.to.name}` : `${r.key}: ${r.error}`}
+                    {simulated && 'Simulation: '}{r.ok ? `${r.key} now assigned to ${r.to.name}` : `${r.key}: ${r.error}`}
                   </p>
                 ))}
                 {page && (
                   <p className="ok">
-                    Handover draft created.{' '}
+                    {simulated ? 'Sample handover draft created. ' : 'Handover draft created. '}
                     <button type="button" className="link" onClick={() => api.open(page)}>
-                      Open it in Confluence ↗
+                      {simulated ? 'Open sample draft ↗' : 'Open it in Confluence ↗'}
                     </button>
                   </p>
                 )}
@@ -325,8 +325,8 @@ export function App() {
       )}
 
       {ask === 'reassign' && (
-        <Confirm title={`Reassign ${chosen.length} Jira ${chosen.length === 1 ? 'issue' : 'issues'}?`} action="Reassign in Jira" busy={busy} onCancel={() => setAsk(null)} onConfirm={doReassign}>
-          <p>Each issue below changes assignee in Jira, as you. Nothing else changes.</p>
+        <Confirm title={simulated ? 'Simulate reassignment?' : `Reassign ${chosen.length} Jira ${chosen.length === 1 ? 'issue' : 'issues'}?`} action={simulated ? 'Simulate reassignment' : 'Reassign in Jira'} busy={busy} onCancel={() => setAsk(null)} onConfirm={doReassign}>
+          <p>{simulated ? 'Standby previews the assignee changes below. Nothing is written to Jira.' : 'Each issue below changes assignee in Jira, as you. Nothing else changes.'}</p>
           <ul className="confirm-list">
             {chosen.map((c) => (
               <li key={c.key}>
@@ -337,11 +337,15 @@ export function App() {
         </Confirm>
       )}
       {ask === 'handover' && drill && (
-        <Confirm title="Create the handover draft?" action="Create draft" busy={busy} onCancel={() => setAsk(null)} onConfirm={doHandover}>
-          <p>
-            Standby re-reads the live data and creates one <strong>draft</strong> page in <strong>{spaces.find((s) => s.id === spaceId)?.name}</strong>, titled "Handover: {drill.person.name}, {drill.window.from} to {drill.window.to}". It lists every item above with its
-            suggested backup. Nobody sees it until you publish it.
-          </p>
+        <Confirm title={simulated ? 'Create the sample handover draft?' : 'Create the handover draft?'} action={simulated ? 'Create sample draft' : 'Create draft'} busy={busy} onCancel={() => setAsk(null)} onConfirm={doHandover}>
+          {simulated ? (
+            <p>Standby uses sample data to preview a handover draft for <strong>{spaces.find((s) => s.id === spaceId)?.name}</strong>. Nothing is written to Confluence.</p>
+          ) : (
+            <p>
+              Standby re-reads the live data and creates one <strong>draft</strong> page in <strong>{spaces.find((s) => s.id === spaceId)?.name}</strong>, titled "Handover: {drill.person.name}, {drill.window.from} to {drill.window.to}". It lists every item above with its
+              suggested backup. Nobody sees it until you publish it.
+            </p>
+          )}
         </Confirm>
       )}
     </div>
