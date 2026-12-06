@@ -81,10 +81,11 @@ export function App() {
   const chosen = drill ? drill.items.filter((i) => picks[i.id]?.on && i.key).map((i) => ({ id: i.id, key: i.key!, title: i.title, to: picks[i.id]!.to })) : [];
 
   const doReassign = async () => {
+    if (!drill) return;
     const request = attempt.current;
     setBusy(true);
     try {
-      const r = await api.reassign(chosen.map(({ key, to }) => ({ key, to })));
+      const r = await api.reassign(drill.person.accountId, drill.window, chosen.map(({ key, to }) => ({ key, to })));
       if (request !== attempt.current) return;
       setReceipts(r);
       const completed = new Set(r.filter((receipt) => receipt.ok).map((receipt) => receipt.key));

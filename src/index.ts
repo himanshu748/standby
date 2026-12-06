@@ -63,6 +63,9 @@ resolver.define('handover', async ({ payload }) => {
   return page;
 });
 
-resolver.define('reassign', async ({ payload }) => reassignIssues(payload as Parameters<typeof reassignIssues>[0], jira));
+resolver.define('reassign', async ({ payload, context }) =>
+  reassignIssues(payload as Parameters<typeof reassignIssues>[0], clients,
+    (context?.extension as { issue?: { key?: string } } | undefined)?.issue?.key),
+);
 
 export const handler = resolver.getDefinitions();

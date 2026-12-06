@@ -59,6 +59,12 @@ async function checkWalkthrough(browser, url, viewport) {
     await page.getByLabel('Back on').fill('2026-12-19');
     await page.getByRole('button', { name: 'Run the drill' }).click();
     await page.getByRole('main', { name: 'Drill for Priya Shah' }).waitFor();
+    if (viewport.width === 390) {
+      const actions = page.getByRole('region', { name: 'Actions' });
+      const draft = await actions.getByRole('button', { name: 'Draft handover page' }).boundingBox();
+      const reassign = await actions.getByRole('button', { name: 'Reassign issues' }).boundingBox();
+      assert.ok(draft && reassign && draft.y === reassign.y, 'mobile actions fit on one row');
+    }
     await page.waitForFunction(() =>
       ['5', '3', '1'].every((count, i) => document.querySelectorAll('.kpi-n')[i]?.textContent === count),
     );

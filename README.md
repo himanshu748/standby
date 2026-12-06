@@ -1,12 +1,12 @@
 # Standby
 
 A Jira and Confluence coverage drill for work at risk during an absence.
-[Try the simulated coverage drill](https://standby-walkthrough.vercel.app/).
-[Judge proof and limits](PROOF.md).
+[Try the simulated coverage drill](https://standby-walkthrough.vercel.app/) ·
+[Install on a test site](#installation-link) ·
+[Watch the demo](https://youtu.be/7HAcyNG6KVs) ·
+[Judge proof and limits](PROOF.md)
 
-**When a teammate takes leave, nobody knows which work will stall.**
-
-[Try the coverage drill](https://standby-walkthrough.vercel.app/) with Priya Shah and the sample team. The walkthrough simulates Jira and Confluence actions in your browser.
+Start with Priya Shah and the sample team. The walkthrough simulates Jira and Confluence actions in your browser.
 
 <img src="docs/screenshots/02-drill.png" width="640" alt="Standby drill showing stalled, thinly covered, and covered work">
 
