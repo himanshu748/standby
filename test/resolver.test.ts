@@ -299,9 +299,16 @@ describe('writes', () => {
   });
 
   it('reports each refused reassignment without hiding the ones that worked', async () => {
-    route = (c) => (c.path.includes('MS-2') ? { status: 403 } : { status: 204 });
+    route = (c) => {
+      if (c.method === 'PUT') return { status: c.path.includes('MS-2') ? 403 : 204 };
+      if (c.path.includes('?fields=assignee,status')) return { status: 200, body: { fields: { assignee: { accountId: ALANA } } } };
+      if (c.path.includes('fields=summary')) return {
+        status: 200, body: { issues: ['MS-1', 'MS-2'].map((key) => ({ key, fields: { reporter: { ...to, displayName: to.name } } })) },
+      };
+      return jiraOnly(c);
+    };
     const out = await handlers['reassign']!({
-      payload: { changes: [{ key: 'MS-1', to }, { key: 'MS-2', to }, { key: 'not a key', to }], confirmed: true },
+      payload: { ...input, changes: [{ key: 'MS-1', to }, { key: 'MS-2', to }, { key: 'not a key', to }], confirmed: true },
     });
     expect(out).toEqual([
       { key: 'MS-1', to, ok: true, error: undefined },
@@ -309,6 +316,51 @@ describe('writes', () => {
       { key: 'not a key', to, ok: false, error: 'Not an issue key' },
     ]);
     expect(calls.filter((c) => c.method === 'PUT').map((c) => c.path)).toEqual(['/rest/api/3/issue/MS-1/assignee', '/rest/api/3/issue/MS-2/assignee']);
+  });
+
+  it('skips removed issues, changed assignees and stale backups while writing current selections', async () => {
+    const reporter = { ...to, displayName: to.name };
+    route = (c) => {
+      if (c.method === 'PUT') return { status: 204 };
+      if (c.path.includes('?fields=assignee,status')) {
+        return { status: 200, body: { fields: { assignee: { accountId: c.path.includes('MS-2') ? 'new-owner' : ALANA } } } };
+      }
+      if (c.path.includes('fields=summary')) return {
+        status: 200, body: { issues: [
+          { key: 'MS-1', fields: { reporter } },
+          { key: 'MS-2', fields: { reporter } },
+          { key: 'MS-3', fields: { reporter: { accountId: 'new-backup', displayName: 'New backup' } } },
+        ] },
+      };
+      return jiraOnly(c);
+    };
+    const out = await handlers['reassign']!({
+      payload: { ...input, changes: ['MS-1', 'MS-2', 'MS-3', 'MS-4'].map((key) => ({ key, to })), confirmed: true },
+    });
+    expect(out).toMatchObject([
+      { key: 'MS-1', ok: true },
+      { key: 'MS-2', ok: false, error: expect.stringContaining('no longer open and assigned') },
+      { key: 'MS-3', ok: false, error: expect.stringContaining('confirmed backup changed') },
+      { key: 'MS-4', ok: false, error: expect.stringContaining('confirmed backup changed') },
+    ]);
+    expect(calls.filter((c) => c.method === 'PUT').map((c) => c.path)).toEqual(['/rest/api/3/issue/MS-1/assignee']);
+  });
+
+  it('refreshes the panel issue and skips a pick if the assignee changed since review', async () => {
+    route = (c) => c.path.startsWith('/rest/api/3/issue/MS-1?') ? {
+      status: 200, body: { key: 'MS-1', fields: {
+        assignee: { accountId: 'new-owner', displayName: 'New owner' },
+        reporter: { ...to, displayName: to.name },
+      } },
+    } : jiraOnly(c);
+
+    const out = await handlers['reassign']!({
+      payload: { ...input, changes: [{ key: 'MS-1', to }], confirmed: true },
+      context: { extension: { issue: { key: 'MS-1' } } },
+    });
+    expect(out).toMatchObject([{ key: 'MS-1', ok: false, error: expect.stringContaining('Run the check again') }]);
+    expect(calls.some((c) => c.path.startsWith('/rest/api/3/issue/MS-1?'))).toBe(true);
+    expect(calls.some((c) => c.method === 'PUT')).toBe(false);
   });
 
   it('does not create a handover page without confirmation or a valid space', async () => {

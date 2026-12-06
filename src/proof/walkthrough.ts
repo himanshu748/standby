@@ -18,7 +18,7 @@ export function walkthrough(seed: Seed) {
     const clients = clientsFromSeed(seed);
     switch (name) {
       case 'context':
-        return { moduleKey: 'standby-global', siteUrl: seed.site };
+        return { moduleKey: 'standby-global', siteUrl: seed.site, simulated: true };
       case 'people': {
         const query = (payload as { query: string }).query.trim().toLowerCase();
         return query.length >= 2 && person.name.toLowerCase().includes(query) ? [person] : [];
@@ -33,8 +33,10 @@ export function walkthrough(seed: Seed) {
         const { page } = await createHandover({ ...input(payload), confirmed, spaceId, ...(picks ? { picks } : {}) }, clients);
         return { id: page.id, html: proofHtml(draftFromCalls(clients.calls), page.url, true) };
       }
-      case 'reassign':
-        return reassignIssues(payload as Parameters<typeof reassignIssues>[0], clients.jira);
+      case 'reassign': {
+        const { confirmed, changes } = payload as Parameters<typeof reassignIssues>[0];
+        return reassignIssues({ ...input(payload), confirmed, changes }, clients);
+      }
       default:
         throw new Error(`Unknown walkthrough action: ${name}`);
     }

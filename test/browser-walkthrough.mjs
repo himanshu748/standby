@@ -7,6 +7,7 @@ const server = await createServer({
   configFile: path.resolve('static/ui/vite.config.demo.ts'),
   configLoader: 'runner',
   logLevel: 'error',
+  server: { port: 0 },
 });
 
 let browser;
@@ -59,21 +60,23 @@ try {
     await route.fulfill({ json: [{ ...payload.changes[0], ok: false, error: 'Jira rejected the assignment' }] });
   });
   await page.getByRole('button', { name: 'Reassign 1 issue' }).click();
-  await page.getByRole('button', { name: 'Reassign in Jira' }).click();
-  await page.getByText('MOBL-31: Jira rejected the assignment').waitFor();
+  const reassign = page.getByRole('dialog', { name: 'Simulate reassignment?' });
+  assert.match(await reassign.innerText(), /Nothing is written to Jira/);
+  await reassign.getByRole('button', { name: 'Simulate reassignment' }).click();
+  await page.getByText('Simulation: MOBL-31: Jira rejected the assignment').waitFor();
   assert.equal(await wallet.getByRole('checkbox', { name: 'Reassign' }).isChecked(), true, 'a failed assignment stays selected for review');
   await page.unroute('**/__standby_demo');
   await page.getByRole('button', { name: 'Reassign 1 issue' }).click();
-  await page.getByRole('button', { name: 'Reassign in Jira' }).click();
-  await page.getByText(`MOBL-31 now assigned to ${nextBackup}`).waitFor();
+  await reassign.getByRole('button', { name: 'Simulate reassignment' }).click();
+  await page.getByText(`Simulation: MOBL-31 now assigned to ${nextBackup}`).waitFor();
   assert.equal(await wallet.getByRole('checkbox', { name: 'Reassign' }).isChecked(), false, 'a confirmed assignment is cleared');
 
   await page.getByRole('button', { name: 'Draft handover page' }).click();
-  const confirm = page.getByRole('dialog', { name: 'Create the handover draft?' });
+  const confirm = page.getByRole('dialog', { name: 'Create the sample handover draft?' });
   assert.match(await confirm.textContent(), /Mobile checkout/);
-  await confirm.getByRole('button', { name: 'Create draft' }).click();
+  await confirm.getByRole('button', { name: 'Create sample draft' }).click();
   const previewReady = context.waitForEvent('page');
-  await page.getByRole('button', { name: 'Open it in Confluence' }).click();
+  await page.getByRole('button', { name: 'Open sample draft' }).click();
   const preview = await previewReady;
   await preview.getByRole('heading', { name: 'Handover: Priya Shah, 2026-12-08 to 2026-12-19' }).waitFor();
   assert.ok((await preview.getByRole('row').filter({ hasText: 'MOBL-31' }).textContent()).includes(nextBackup));

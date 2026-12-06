@@ -30,7 +30,8 @@ export const api = {
   spaces: () => invoke<Space[]>('spaces'),
   handover: async (accountId: string, w: Window, spaceId: string, reviewedBackups: Record<string, string | null>) =>
     invoke<{ id: string; url: string }>('handover', { accountId, ...w, siteUrl: await siteUrl(), spaceId, reviewedBackups, confirmed: true }),
-  reassign: (changes: { key: string; to: Person }[]) => invoke<Receipt[]>('reassign', { changes, confirmed: true }),
+  reassign: async (accountId: string, w: Window, changes: { key: string; to: Person }[]) =>
+    invoke<Receipt[]>('reassign', { accountId, ...w, siteUrl: await siteUrl(), changes, confirmed: true }),
   open: (url: string) => router.open(url),
   go: (path: string) => router.navigate(path),
 };

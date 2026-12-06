@@ -59,6 +59,7 @@ export function clientsFromSeed(seed: Seed): { jira: Rest; conf: Rest; graph: Gr
       duedate: spec.due,
       updated: '2026-11-28T12:00:00.000Z',
       project: { key: seed.project.key, name: seed.project.name },
+      assignee: jiraUser(spec.assigneeId),
       reporter: jiraUser(spec.reporterId),
       comment: { comments: spec.commentBy.map((id) => ({ author: jiraUser(id) })) },
     },
@@ -75,6 +76,10 @@ export function clientsFromSeed(seed: Seed): { jira: Rest; conf: Rest; graph: Gr
     if (path.startsWith('/rest/api/3/user/bulk')) return ok({ values: seed.people.map((p) => jiraUser(p.accountId)) });
     if (path.startsWith('/rest/api/3/project/search')) {
       return ok({ values: [{ key: seed.project.key, name: seed.project.name, lead: jiraUser(seed.project.leadId) }] });
+    }
+    if (method === 'GET' && path.startsWith('/rest/api/3/issue/')) {
+      const spec = seed.issues.find(({ key }) => path.startsWith(`/rest/api/3/issue/${key}?`));
+      if (spec) return ok(issue(spec));
     }
     if (path.startsWith('/rest/api/3/search/jql')) {
       if (path.includes('assignee%20is%20not%20EMPTY')) {

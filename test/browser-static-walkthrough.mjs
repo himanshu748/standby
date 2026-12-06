@@ -22,6 +22,13 @@ async function checkWalkthrough(browser, url, viewport) {
     const replay = page.getByRole('region', { name: 'Handover load replay' });
     assert.match(await replay.innerText(), /not a native Rovo run/);
     const native = page.getByRole('region', {name:'Recorded Jira and Confluence evidence'});
+    if (viewport.width === 390) {
+      const run = await page.getByRole('button', { name: 'Run the drill' }).boundingBox();
+      const proof = await replay.boundingBox();
+      assert.ok(run && proof && run.y < viewport.height && run.y < proof.y, 'the drill form is visible before proof on mobile');
+      if (process.env.FEATURE_SCREENSHOTS)
+        await page.screenshot({path:`${process.env.FEATURE_SCREENSHOTS}/standby-drill-first-390.png`, animations:'disabled'});
+    }
     const choose = native.getByLabel('Choose a recorded result');
     assert.match(await native.innerText(), /nine items stalled initially/i);
     await choose.selectOption('issue');
@@ -59,18 +66,39 @@ async function checkWalkthrough(browser, url, viewport) {
     await page.getByLabel('Back on').fill('2026-12-19');
     await page.getByRole('button', { name: 'Run the drill' }).click();
     await page.getByRole('main', { name: 'Drill for Priya Shah' }).waitFor();
+    if (viewport.width === 390) {
+      const actions = page.getByRole('region', { name: 'Actions' });
+      const draft = await actions.getByRole('button', { name: 'Draft handover page' }).boundingBox();
+      const reassign = await actions.getByRole('button', { name: 'Reassign issues' }).boundingBox();
+      assert.ok(draft && reassign && draft.y === reassign.y, 'mobile actions fit on one row');
+    }
     await page.waitForFunction(() =>
       ['5', '3', '1'].every((count, i) => document.querySelectorAll('.kpi-n')[i]?.textContent === count),
     );
+
+    if (viewport.width === 390) {
+      await page.locator('body').evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const notes = native.getByRole('link', { name: 'Read the native judge run notes' });
+      const link = await notes.boundingBox();
+      const actions = await page.getByRole('region', { name: 'Actions' }).boundingBox();
+      assert.ok(link && actions && link.y >= 0 && link.y + link.height <= actions.y, 'the proof link clears the mobile dock');
+      await notes.click({ trial: true, timeout: 3000 });
+      if (process.env.FEATURE_SCREENSHOTS)
+        await page.screenshot({path:`${process.env.FEATURE_SCREENSHOTS}/standby-proof-link-390.png`, animations:'disabled'});
+      console.log('Standby recorded proof link is tappable at 390px after a drill');
+    }
 
     const backup = page.getByRole('combobox', { name: 'Backup for Wallet token refresh' });
     const nextBackup = await backup.locator('option').nth(1).textContent();
     assert.notEqual(await backup.inputValue(), await backup.locator('option').nth(1).getAttribute('value'));
     await backup.selectOption({ index: 1 });
     await page.getByRole('button', { name: 'Draft handover page' }).click();
-    await page.getByRole('button', { name: 'Create draft' }).click();
+    const handover = page.getByRole('dialog', { name: 'Create the sample handover draft?' });
+    assert.match(await handover.innerText(), /Nothing is written to Confluence/);
+    await handover.getByRole('button', { name: 'Create sample draft' }).click();
+    await page.getByText('Sample handover draft created.').waitFor();
     const draftReady = page.context().waitForEvent('page');
-    await page.getByRole('button', { name: 'Open it in Confluence' }).click();
+    await page.getByRole('button', { name: 'Open sample draft' }).click();
     const draft = await draftReady;
     await draft.getByRole('heading', { name: 'Handover: Priya Shah, 2026-12-08 to 2026-12-19' }).waitFor();
     const draftBackup = draft.getByRole('row').filter({ hasText: 'MOBL-31' }).getByRole('cell').nth(3);

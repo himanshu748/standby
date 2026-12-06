@@ -40,12 +40,12 @@ export function Panel() {
   }, [attempt]);
 
   const reassign = async () => {
-    if (!data?.item?.key || !to) return;
+    if (!data?.item?.key || !data.person || !to) return;
     setActionError(null);
     setReceipt(null);
     setBusy(true);
     try {
-      const [r] = await api.reassign([{ key: data.item.key, to }]);
+      const [r] = await api.reassign(data.person.accountId, win, [{ key: data.item.key, to }]);
       setReceipt(r ?? null);
     } catch (e) {
       setActionError(errText(e));

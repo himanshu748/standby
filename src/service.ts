@@ -195,11 +195,33 @@ export async function createHandover(
   return { drill: d, page };
 }
 
-export async function reassignIssues(p: { changes: { key: string; to: Person }[]; confirmed: boolean }, client: Rest) {
+export async function reassignIssues(
+  p: DrillInput & { changes: { key: string; to: Person }[]; confirmed: boolean },
+  clients: Clients,
+  panelIssueKey?: string,
+) {
   if (p.confirmed !== true) throw new Error('Confirm before reassigning');
   const changes = p.changes ?? [];
   if (changes.length > 50) throw new Error('Reassign at most 50 issues at a time');
-  const results = await Promise.allSettled(changes.map((c) => reassign(client, c.key, c.to.accountId)));
+  if (!changes.length) return [];
+  check(p);
+  const refreshed = panelIssueKey === undefined
+    ? (await drill(p, clients)).items
+    : await issueCover({ ...p, issueKey: panelIssueKey }, clients).then(({ person, item }) =>
+      person?.accountId === p.accountId && item ? [item] : []);
+  const issues = new Map(refreshed.filter((item) => item.kind === 'issue').map((item) => [item.key, item]));
+  const results = await Promise.allSettled(changes.map(async ({ key, to }) => {
+    if (!/^[A-Z][A-Z0-9_]+-\d+$/.test(key)) throw new Error('Not an issue key');
+    const item = issues.get(key);
+    if (!item?.backups.some((backup) => backup.person.accountId === to.accountId)) {
+      throw new Error('The issue or its confirmed backup changed. Run the check again before reassigning.');
+    }
+    const issue = await getJson(clients.jira, `/rest/api/3/issue/${key}?fields=assignee,status`);
+    if (issue.fields?.assignee?.accountId !== p.accountId || issue.fields?.status?.statusCategory?.key === 'done') {
+      throw new Error('The issue is no longer open and assigned to this person. Run the check again before reassigning.');
+    }
+    await reassign(clients.jira, key, to.accountId);
+  }));
   return changes.map((c, i) => {
     const r = results[i];
     return { key: c.key, to: c.to, ok: r?.status === 'fulfilled', error: r?.status === 'rejected' ? fail(r.reason) : undefined };
