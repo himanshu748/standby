@@ -76,6 +76,18 @@ async function checkWalkthrough(browser, url, viewport) {
       ['5', '3', '1'].every((count, i) => document.querySelectorAll('.kpi-n')[i]?.textContent === count),
     );
 
+    if (viewport.width === 390) {
+      await page.locator('body').evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const notes = native.getByRole('link', { name: 'Read the native judge run notes' });
+      const link = await notes.boundingBox();
+      const actions = await page.getByRole('region', { name: 'Actions' }).boundingBox();
+      assert.ok(link && actions && link.y >= 0 && link.y + link.height <= actions.y, 'the proof link clears the mobile dock');
+      await notes.click({ trial: true, timeout: 3000 });
+      if (process.env.FEATURE_SCREENSHOTS)
+        await page.screenshot({path:`${process.env.FEATURE_SCREENSHOTS}/standby-proof-link-390.png`, animations:'disabled'});
+      console.log('Standby recorded proof link is tappable at 390px after a drill');
+    }
+
     const backup = page.getByRole('combobox', { name: 'Backup for Wallet token refresh' });
     const nextBackup = await backup.locator('option').nth(1).textContent();
     assert.notEqual(await backup.inputValue(), await backup.locator('option').nth(1).getAttribute('value'));
