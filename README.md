@@ -76,8 +76,10 @@ Open [http://127.0.0.1:4175](http://127.0.0.1:4175) and follow the sample:
 1. Search for **Priya Shah** and set the dates to **December 8–19, 2026**. Run
    the drill and check for five stalled, three thinly covered, and one covered
    item.
-2. Find **MOBL-31**, Wallet token refresh. Teamwork Graph found the same issue
-   in a colleague's graph, so it lands in the thinly covered group. Open
+2. Find **MOBL-31**, Wallet token refresh. The fixture puts **Jonah Ellis** first
+   with a shared-issue Graph signal. Select **Omar Haddad** next to compare his
+   same-project and same-team reasons. The item is **Thin** because only Jonah
+   is on record for the issue; the backup list also includes indirect candidates. Open
    **Handover brief** to see how the current choices distribute stalled and
    thinly covered work, then copy the suggestions. The counts are not a
    calendar or availability check.
