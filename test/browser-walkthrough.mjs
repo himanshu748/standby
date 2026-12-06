@@ -44,9 +44,12 @@ try {
   assert.match(await page.getByRole('list', { name: 'Where this came from' }).textContent(), /colleagues' graphs/);
 
   const backup = wallet.getByRole('combobox', { name: 'Backup for Wallet token refresh' });
+  assert.deepEqual((await backup.locator('option').allTextContents()).slice(0, 2), ['Jonah Ellis', 'Omar Haddad']);
   const nextBackup = await backup.locator('option').nth(1).textContent();
   await backup.selectOption({ index: 1 });
   assert.ok(nextBackup);
+  assert.match(await wallet.locator('.backup-why').textContent(), /3 open in Mobile checkout/);
+  assert.doesNotMatch(await wallet.locator('.backup-why').textContent(), /works on it too, per Teamwork Graph/);
   await page.getByText('Handover brief', { exact: true }).click();
   await page.getByRole('button', { name: 'Copy brief' }).click();
   await page.getByText('Handover brief copied.').waitFor();

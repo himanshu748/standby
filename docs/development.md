@@ -34,5 +34,5 @@ serve [the UI](../static/ui) and handle the confirmed handover and reassign acti
 In a recorded development-site drill, Standby read 100 Teamwork Graph objects for
 the selected teammate, queried nine colleagues' graphs, and found 49 shared-work
 links. The combined graph and REST data yielded 173 items: 106 stalled, 46 thin,
-and 21 covered. See the [drill screens](screenshots) and
+and 21 covered. This was not the [November 28 judge-test run](evidence/forge-judge-run.md) or the [browser fixture](../README.md#local-judge-walkthrough). See the [drill screens](screenshots) and
 [recorded demo](https://youtu.be/7HAcyNG6KVs).
