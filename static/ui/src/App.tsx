@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AssessedItem, Coverage, Drill, Person } from '../../../src/core/model';
+import { drillHints } from '../../../src/core/graphHint';
 import { api, type Receipt, type Space, type Window } from './api';
 import { Confirm } from './Confirm';
 import { HandoverBrief } from './HandoverBrief';
@@ -12,9 +13,9 @@ import { Avatar, CountUp, coverageText, fmtDate, suggestedAbsenceWindow } from '
 const STEPS = ['Reading their Jira work', 'Reading their Confluence pages', 'Walking Teamwork Graph', 'Finding who else has touched it'];
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export function App({ simulated = false }: { simulated?: boolean }) {
-  const [person, setPerson] = useState<Person | null>(null);
-  const [win, setWin] = useState<Window>(() => suggestedAbsenceWindow(12));
+export function App({ simulated = false, initialPerson = null, initialWindow }: { simulated?: boolean; initialPerson?: Person | null; initialWindow?: Window | undefined }) {
+  const [person, setPerson] = useState<Person | null>(initialPerson);
+  const [win, setWin] = useState<Window>(() => initialWindow ?? suggestedAbsenceWindow(12));
   const [drill, setDrill] = useState<Drill | null>(null);
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState(0);
@@ -195,6 +196,9 @@ export function App({ simulated = false }: { simulated?: boolean }) {
               <button className="btn" type="button" onClick={() => sourcesRef.current?.focus()}>Review source details</button>
             </div>
           )}
+          {drillHints(drill).map((hint) => (
+            <p key={hint.kind} className="drill-hint" role="note" data-hint={hint.kind}>{hint.text}</p>
+          ))}
           <div className="stage">
             <Orbit person={drill.person} items={drill.items} focus={focus} onFocus={setFocus} />
             <FocusReadout item={drill.items.find((i) => i.id === focus)} />

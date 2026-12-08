@@ -31,6 +31,22 @@ Install the app on **both** Jira and Confluence. The global page is on both prod
 
 Standby also includes a [read-only Rovo agent and MCP tools](#rovo-agent-and-mcp).
 
+## Install permissions
+
+Standby reads Teamwork Graph with granular `read:graph:*` scopes (see `manifest.yml`). Atlassian's
+[Call the Teamwork Graph API](https://developer.atlassian.com/platform/forge/call-the-teamwork-graph-api/) guide says
+"The organization admin must grant the requested scopes when installing or configuring your app", and that a missing
+or disabled scope returns empty results rather than an error. Install as an **organization admin** on a test site.
+If the Teamwork Graph row shows 0 items, Standby now says so in the drill instead of showing a calm result.
+
+## Sample team inside the app
+
+The global page has a **Your site / Sample team (synthetic)** switch. The sample runs the same drill engine in the
+browser over the fictional team used by the public walkthrough (Priya Shah, 2026-12-08 to 2026-12-19: 5 stalled,
+3 thin, 1 covered). It never calls the app's resolvers, Jira, Confluence or Teamwork Graph, and it writes nothing.
+Reassignment and the handover draft are simulated in this mode. To create real signals on a test site, follow the
+[five-minute cover guide](docs/judge-cover-guide.md).
+
 ## Installation link
 
 [Install Standby for Jira and Confluence](https://developer.atlassian.com/console/install/689d38fb-0df1-46ef-8f81-be74c1ad79c2?signature=AYABeODMtVXMyXPlF3vNvnFaXA0AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBJc43aUe2NCFJUvwM7VQ9NAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDPCaQneI%2BRnxw12ozwIBEIA7wIvHGKlUh9yrpyEKa4Q0CExBlkilbNeQTInIOAT8sE6VVnPN3rKq2XqVMnB1VmhyT7ijCZHMMT0W3Q8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGXZd9RFwVr8e3MGdJ9W7FqAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMY5fOfPvDHeQ2TgWAAgEQgDs5%2FcOiEC4ywYKaNrSZ45p7DiHSmdu97PzStDkTc11RRHVadMgLeFphB2VSvAjAD%2BdzlYFqAp4Vdlu3ngAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARPEWXVVpaF%2BXwjsmLHLJ1AAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyBXPFlCna8kwRaWiICARCAO6oAWWUqYS1MYBO3SZSL25tK%2FnRuSWCXH8Mfnu0ic%2FsQpQadZHuyVQETQ%2Ftpdlp3EKga2JMq0pUO%2FiqeAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJiSs1HQp1%2BY4fFIxJs6Mzr%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJSeh94sXy8pEzJaw0cGoQ6riQ9qADcYrOnZmnWVHAmxyInnLX8MupLJCIn9UZ5Mkd%2FlNRW05fxNtqsdaGZGMg87UM%3D&product=confluence&product=jira)

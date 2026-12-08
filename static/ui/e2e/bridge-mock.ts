@@ -83,6 +83,7 @@ let panelReads = 0;
 let panelWrites = 0;
 
 export async function invoke(name: string, payload?: Record<string, unknown>): Promise<unknown> {
+  ((window as unknown as { __bridgeCalls?: string[] }).__bridgeCalls ??= []).push(name);
   await new Promise((r) => setTimeout(r, 60));
   if (name === 'me') return me;
   if (name === 'people') {

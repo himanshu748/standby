@@ -314,3 +314,11 @@ html[data-color-mode='light'] .chip-hot { color: #a54800; border-color: rgba(165
 html[data-color-mode='light'] .error { background: #ffeceb; color: #ae2e24; }
 html[data-color-mode='light'] .panel-backups label.on { border-color: var(--thin); background: #fff7f0; }
 html[data-color-mode='light'] .confirm::backdrop { background: rgba(9, 30, 66, 0.4); }
+
+/* In-app synthetic sample switch and empty-result hints */
+.mode-switch { display: inline-flex; gap: 0.25rem; margin: 0.75rem 1rem 0; padding: 0.2rem; border: 1px solid currentColor; border-radius: 999px; }
+.mode { border: 0; background: transparent; color: inherit; font: inherit; padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer; }
+.mode-on { background: #29231a; color: #fff; }
+.mode:focus-visible { outline: 2px solid #0c66e4; outline-offset: 2px; }
+.sample-banner { margin: 0.5rem 1rem 0; padding: 0.65rem 1rem; background: #fff2cc; color: #29231a; border-radius: 6px; }
+.drill-hint { margin: 0 0 0.75rem; padding: 0.65rem 1rem; border-left: 4px solid #946f00; background: #fff7d6; color: #29231a; }
