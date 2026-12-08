@@ -1,7 +1,16 @@
 import { invoke as raw, router, view } from '@forge/bridge';
 import type { Drill, IssueCover, Person } from '../../../src/core/model';
 
-const invoke = <T>(name: string, payload?: Record<string, unknown>) => raw(name, payload) as Promise<T>;
+let sampleMode: null | { invoke: (name: string, payload?: Record<string, unknown>) => Promise<unknown>; open: (url: string) => void; site: string } = null;
+
+/** Route every call to the in-browser synthetic sample (no Forge resolver, no site reads or writes), or back to the site. */
+export const setSampleMode = (mode: typeof sampleMode) => {
+  sampleMode = mode;
+};
+export const inSampleMode = () => sampleMode !== null;
+
+const invoke = <T>(name: string, payload?: Record<string, unknown>) =>
+  (sampleMode ? sampleMode.invoke(name, payload) : raw(name, payload)) as Promise<T>;
 
 export type Space = { id: string; key: string; name: string };
 export type Receipt = { key: string; to: Person; ok: boolean; error?: string };
@@ -15,7 +24,7 @@ export const fullDrillPath = () =>
     return m ? `/jira/apps/${m[1]}/${m[2]}` : null;
   });
 
-export const siteUrl = () => (site ??= view.getContext()
+export const siteUrl = () => (sampleMode ? Promise.resolve(sampleMode.site) : site ??= view.getContext()
   .then((c) => String((c as { siteUrl?: string }).siteUrl ?? ''))
   .catch((error: unknown) => {
     site = undefined;
@@ -32,6 +41,6 @@ export const api = {
     invoke<{ id: string; url: string }>('handover', { accountId, ...w, siteUrl: await siteUrl(), spaceId, reviewedBackups, confirmed: true }),
   reassign: async (accountId: string, w: Window, changes: { key: string; to: Person }[]) =>
     invoke<Receipt[]>('reassign', { accountId, ...w, siteUrl: await siteUrl(), changes, confirmed: true }),
-  open: (url: string) => router.open(url),
+  open: (url: string) => (sampleMode ? sampleMode.open(url) : router.open(url)),
   go: (path: string) => router.navigate(path),
 };

@@ -4,7 +4,7 @@ import './styles.css';
 import { view } from '@forge/bridge';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
+import { SampleSwitch } from './SampleSwitch';
 import { Panel } from './Panel';
 
 const root = createRoot(document.getElementById('root')!);
@@ -15,5 +15,5 @@ void view
     const { extension, simulated } = c as { extension?: { type?: string }; simulated?: boolean };
     const panel = extension?.type === 'jira:issuePanel';
     if (panel) void view.theme.enable().catch(() => undefined);
-    root.render(<StrictMode>{panel ? <Panel /> : <App simulated={simulated === true} />}</StrictMode>);
+    root.render(<StrictMode>{panel ? <Panel /> : <SampleSwitch simulated={simulated === true} />}</StrictMode>);
   });
