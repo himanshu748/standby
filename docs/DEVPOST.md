@@ -3,7 +3,7 @@
 - **Category:** Apps for Business Teams
 - **Bonus:** Best apps with Teamwork Graph integration
 - **Devpost URL:** https://devpost.com/software/standby-ng4uxi
-- **Demo video:** https://youtu.be/7HAcyNG6KVs
+- **Demo video:** https://youtu.be/MbieTMmktyw
 - **Interactive browser walkthrough:** https://standby-walkthrough.vercel.app/
 - **Repository:** https://github.com/himanshu748/standby
 
@@ -33,7 +33,7 @@ If this person is out, what stalls? A one-click bus-factor drill for Jira and Co
 - [Interactive browser walkthrough](https://standby-walkthrough.vercel.app/) (no Atlassian account needed): run **Priya Shah's December 8–19** drill and open **MOBL-31**. **Jonah Ellis** ranks first via the sample Graph link; select **Omar Haddad** next to compare his same-project and same-team reasons. Fixture totals: **9 items (5 stalled, 3 thin, 1 covered)**.
 - [Install Standby on a Jira and Confluence test site](https://github.com/himanshu748/standby#installation-link) as an **organization admin** so `read:graph:*` scopes are granted. Inside the installed global page, you can also switch between **Your site** and **Sample team (synthetic)** to inspect the 5/3/1 drill immediately without seeding data or writing to your site.
 - To create live coverage signals on a fresh test site in ~5 minutes, follow the [judge cover guide](https://github.com/himanshu748/standby/blob/main/docs/judge-cover-guide.md).
-- [Watch the demo](https://youtu.be/7HAcyNG6KVs) · [Judge proof and limits](https://github.com/himanshu748/standby/blob/main/PROOF.md) · [Source on GitHub](https://github.com/himanshu748/standby).
+- [Watch the demo](https://youtu.be/MbieTMmktyw) · [Judge proof and limits](https://github.com/himanshu748/standby/blob/main/PROOF.md) · [Source on GitHub](https://github.com/himanshu748/standby).
 
 ### Three separate installed-site checks
 
